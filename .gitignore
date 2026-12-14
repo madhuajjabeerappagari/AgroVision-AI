@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Uploads & generated outputs
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/gradcam_outputs/*
+!backend/gradcam_outputs/.gitkeep
+
+# Preserve local baseline & backup locally without bloating Git; keep active Phase 2 model tracked
+backend/models/*.keras
+backend/models/*.h5
+backend/models/baseline/
+
+# Datasets (PlantVillage raw & processed images should not be committed)
+data/raw/
+data/processed/
+data/processed_phase2/
+
+# Env & local caches
+.env
+.keras_cache/

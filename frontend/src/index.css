@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-cream-50 text-slate-800;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.agro-card {
+  @apply bg-white rounded-2xl border border-forest-100 shadow-card transition-all duration-200;
+}
+
+.agro-btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest-800 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-forest-900 active:scale-[0.99] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.agro-btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-forest-100 px-5 py-3 text-sm font-semibold text-forest-900 hover:bg-forest-200 active:scale-[0.99] transition-all;
+}
+
+.agro-btn-accent {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-harvest-400 px-5 py-3 text-sm font-bold text-forest-950 hover:bg-harvest-300 active:scale-[0.99] transition-all shadow-sm;
+}

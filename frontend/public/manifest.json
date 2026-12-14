@@ -1,0 +1,9 @@
+{
+  "name": "AgroVision AI",
+  "short_name": "AgroVision",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f9f2",
+  "theme_color": "#14532d",
+  "description": "Smart Plant Disease Detection and Agricultural Advisory System"
+}

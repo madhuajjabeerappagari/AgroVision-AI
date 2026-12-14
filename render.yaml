@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: agrovision-ai
+    env: docker
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: agrovision-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: CORS_ORIGINS
+        value: https://agrovision-ai.onrender.com
+      - key: DATABASE_URL
+        value: sqlite:////var/data/agrovision.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: GRADCAM_DIR
+        value: /var/data/gradcam_outputs
+      - key: MODEL_PATH
+        value: ./backend/models/experiments/phase2_mobilenetv2/agrovision_mobilenetv2_phase2.keras
+      - key: CLASS_INDICES_PATH
+        value: ./backend/models/experiments/phase2_mobilenetv2/class_indices.json
+      - key: METRICS_PATH
+        value: ./backend/models/experiments/phase2_mobilenetv2/evaluation_metrics.json
+      - key: CONFUSION_MATRIX_PATH
+        value: ./backend/models/experiments/phase2_mobilenetv2/confusion_matrix.png

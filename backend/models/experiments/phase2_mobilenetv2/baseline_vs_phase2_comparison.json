@@ -1,0 +1,66 @@
+{
+  "baseline": {
+    "num_samples": 456,
+    "accuracy": 0.8969,
+    "precision_macro": 0.9067,
+    "recall_macro": 0.8969,
+    "f1_macro": 0.8908
+  },
+  "phase2": {
+    "num_samples": 756,
+    "accuracy": 0.922,
+    "precision_macro": 0.9229,
+    "recall_macro": 0.922,
+    "f1_macro": 0.9197
+  },
+  "deltas": {
+    "accuracy_delta": 0.0251,
+    "precision_macro_delta": 0.0162,
+    "recall_macro_delta": 0.0251,
+    "f1_macro_delta": 0.0289
+  },
+  "focus_weak_classes": {
+    "Tomato___Early_blight": {
+      "baseline_f1": 0.375,
+      "phase2_f1": 0.5625,
+      "delta_f1": 0.1875,
+      "baseline_recall": 0.25,
+      "phase2_recall": 0.45
+    },
+    "Tomato___Septoria_leaf_spot": {
+      "baseline_f1": 0.5556,
+      "phase2_f1": 0.8293,
+      "delta_f1": 0.2737,
+      "baseline_recall": 0.4167,
+      "phase2_recall": 0.85
+    },
+    "Tomato___Leaf_Mold": {
+      "baseline_f1": 0.7333,
+      "phase2_f1": 0.9048,
+      "delta_f1": 0.1714,
+      "baseline_recall": 0.9167,
+      "phase2_recall": 0.95
+    },
+    "Tomato___Target_Spot": {
+      "baseline_f1": 0.7407,
+      "phase2_f1": 0.6829,
+      "delta_f1": -0.0578,
+      "baseline_recall": 0.8333,
+      "phase2_recall": 0.7
+    },
+    "Tomato___Late_blight": {
+      "baseline_f1": 0.7692,
+      "phase2_f1": 0.7778,
+      "delta_f1": 0.0085,
+      "baseline_recall": 0.8333,
+      "phase2_recall": 0.7
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+      "baseline_f1": 0.6667,
+      "phase2_f1": 0.8,
+      "delta_f1": 0.1333,
+      "baseline_recall": 0.5,
+      "phase2_recall": 0.8
+    }
+  }
+}
