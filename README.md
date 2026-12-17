@@ -123,15 +123,15 @@ GitHub: https://github.com/madhuajjabeerappagari/AgroVision-AI
 ---
 ## 📸 Project Screenshots
 
-### Home Page
-![Home Page](docs/screenshots/home.png)
+![Screenshot 1](docs/screenshots/Screenshot%202026-12-17%20213545.png)
 
-### Disease Detection
-![Disease Detection](docs/screenshots/detection.png)
+![Screenshot 2](docs/screenshots/Screenshot%202026-12-17%20213618.png)
 
-### Prediction Result
-![Prediction Result](docs/screenshots/prediction-result.png)
+![Screenshot 3](docs/screenshots/Screenshot%202026-12-17%20213656.png)
 
-### Dashboard
-![Dashboard](docs/screenshots/dashboard.png)
+![Screenshot 4](docs/screenshots/Screenshot%202026-12-17%20213725.png)
+
+![Screenshot 5](docs/screenshots/Screenshot%202026-12-17%20213738.png)
+
+![Screenshot 6](docs/screenshots/Screenshot%202026-12-17%20213835.png)
 ⭐ If you find this project useful, consider giving the repository a star.
