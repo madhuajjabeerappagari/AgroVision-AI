@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     CONFUSION_MATRIX_PATH: str = "./backend/models/experiments/phase2_mobilenetv2/confusion_matrix.png"
 
     MAX_UPLOAD_MB: int = 10
+    LOW_CONFIDENCE_THRESHOLD: float = 50.0
     UPLOAD_DIR: str = "./backend/uploads"
     GRADCAM_DIR: str = "./backend/gradcam_outputs"
 

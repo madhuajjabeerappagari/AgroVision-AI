@@ -15,6 +15,7 @@ from reportlab.platypus import Image as RLImage, Paragraph, SimpleDocTemplate, S
 
 from backend.app.config import settings
 from backend.app.models import DetectionRecord, Disease, Treatment
+from backend.app.services.confidence import assess_prediction_confidence
 
 
 def generate_detection_pdf(
@@ -79,11 +80,20 @@ def generate_detection_pdf(
     )
     elements.append(Spacer(1, 10))
 
+    conf_info = assess_prediction_confidence(record.confidence)
+    conf_display = (
+        f"{conf_info['confidence']:.2f}%"
+        if conf_info["confidence"] is not None
+        else "Unavailable"
+    )
     status_label = "HEALTHY" if record.is_healthy else "INFECTED / DISEASED"
+    if conf_info["is_low_confidence"]:
+        status_label = f"UNCONFIRMED ({status_label})"
+
     summary_data = [
         ["Predicted Crop", record.predicted_crop, "Selected Crop", record.crop_selected],
-        ["Diagnosis", record.predicted_disease, "Health Status", status_label],
-        ["AI Confidence", f"{record.confidence:.2f}%", "Visual Severity", f"{record.severity_level} ({record.severity_score:.1f}%)"],
+        ["Top Candidate", record.predicted_disease, "Diagnosis Status", status_label],
+        ["AI Model Confidence", conf_display, "Visual Leaf Severity", f"{record.severity_level} ({record.severity_score:.1f}%)"],
     ]
     summary_table = Table(summary_data, colWidths=[1.3 * inch, 2.2 * inch, 1.3 * inch, 2.2 * inch])
     summary_table.setStyle(
@@ -100,7 +110,15 @@ def generate_detection_pdf(
         )
     )
     elements.append(summary_table)
-    elements.append(Spacer(1, 10))
+    elements.append(Spacer(1, 8))
+    elements.append(
+        Paragraph(
+            f"<b>Confidence Notice (Threshold {conf_info['confidence_threshold']:.0f}%):</b> "
+            f"{conf_info['confidence_notice']}",
+            warn_style if conf_info["is_low_confidence"] else body_style,
+        )
+    )
+    elements.append(Spacer(1, 8))
 
     # Images side-by-side if present on disk
     img_path = settings.upload_dir_resolved / record.image_filename

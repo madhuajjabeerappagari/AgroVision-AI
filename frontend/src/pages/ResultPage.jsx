@@ -14,6 +14,7 @@ import VoiceReader from "../components/VoiceReader";
 import { useApp } from "../context/AppContext";
 import { useLanguage } from "../context/LanguageContext";
 import { api, apiUrl } from "../services/api";
+import { assessPredictionConfidence, formatPercent, parseSafePercentage } from "../utils/confidence";
 
 export default function ResultPage() {
   const { id } = useParams();
@@ -57,6 +58,8 @@ export default function ResultPage() {
   }
 
   const { record, severity_breakdown: sev, disease_info: disease, treatment_info: treatment } = data;
+  const confAssessment = assessPredictionConfidence(record.confidence, record.confidence_threshold);
+  const safeSeverityScore = parseSafePercentage(record.severity_score);
 
   const localizedSeverity =
     record.severity_level === "High"
@@ -80,18 +83,21 @@ export default function ResultPage() {
       : record.image_url
   );
 
-  const healthyPct = sev?.healthy_tissue_percent ?? (record.is_healthy ? 100 : Math.max(0, 100 - record.severity_score));
-  const chlorosisPct = sev?.chlorosis_percent ?? 0;
-  const necrosisPct = sev?.necrosis_percent ?? (record.is_healthy ? 0 : record.severity_score);
-  const gradcamFocusPct = sev?.gradcam_focus_percent ?? 0;
+  const healthyPct =
+    parseSafePercentage(sev?.healthy_tissue_percent) ??
+    (record.is_healthy ? 100 : safeSeverityScore !== null ? Math.max(0, 100 - safeSeverityScore) : 0);
+  const chlorosisPct = parseSafePercentage(sev?.chlorosis_percent) ?? 0;
+  const necrosisPct = parseSafePercentage(sev?.necrosis_percent) ?? (record.is_healthy ? 0 : safeSeverityScore ?? 0);
+  const gradcamFocusPct = parseSafePercentage(sev?.gradcam_focus_percent) ?? 0;
   const urgencyWindow = sev?.urgency_window || (record.is_healthy ? "Routine Monitoring" : "Inspect & Confirm Locally");
 
   const speechText = [
+    confAssessment.message,
     `Crop: ${record.predicted_crop}.`,
-    `Diagnosis: ${record.predicted_disease}.`,
+    `Top candidate: ${record.predicted_disease}.`,
     `Status: ${record.is_healthy ? t("healthyPlant") : t("infectedPlant")}.`,
-    `Confidence: ${record.confidence} percent.`,
-    `${t("severityLabel")}: ${localizedSeverity}.`,
+    `AI Confidence: ${formatPercent(record.confidence)}.`,
+    `${t("severityLabel")}: ${localizedSeverity} (${formatPercent(record.severity_score, 1)}).`,
     disease ? `Symptoms: ${disease.visual_symptoms}.` : "",
     treatment ? `Non-chemical management: ${treatment.non_chemical_management}.` : "",
     treatment ? `Organic options: ${treatment.organic_options}.` : "",
@@ -116,6 +122,47 @@ export default function ResultPage() {
           >
             <FileDown className="h-4 w-4" /> {t("downloadPdf")}
           </a>
+        </div>
+      </div>
+
+      {/* Confidence Warning / Status Banner */}
+      <div
+        role="status"
+        className={`rounded-2xl border p-4 sm:p-5 ${
+          confAssessment.isLowConfidence
+            ? "border-harvest-400 bg-harvest-100 text-forest-950 shadow-sm"
+            : "border-forest-200 bg-forest-50 text-forest-900"
+        }`}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            {confAssessment.isLowConfidence ? (
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-harvest-600" />
+            ) : (
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-forest-700" />
+            )}
+            <div>
+              <p className="text-sm font-extrabold">{confAssessment.message}</p>
+              <p className="mt-0.5 text-xs text-slate-700">
+                {t("aiModelConfidence")}: <strong>{formatPercent(record.confidence)}</strong>{" "}
+                (threshold: {confAssessment.threshold}%) • {t("visualLeafSeverity")}:{" "}
+                <strong>
+                  {localizedSeverity} ({formatPercent(record.severity_score, 1)})
+                </strong>
+              </p>
+            </div>
+          </div>
+
+          {confAssessment.isLowConfidence && (
+            <div className="flex flex-wrap gap-2">
+              <Link to="/detect" className="agro-btn-accent py-2 px-3 text-xs">
+                {t("uploadClearerImage")}
+              </Link>
+              <Link to="/treatments" className="agro-btn-secondary py-2 px-3 text-xs">
+                {t("verifyWithExpert")}
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
@@ -172,33 +219,71 @@ export default function ResultPage() {
 
         <div className="space-y-5 lg:col-span-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
-                record.is_healthy ? "bg-forest-100 text-forest-800" : "bg-red-100 text-red-800"
-              }`}
-            >
-              {record.is_healthy ? (
-                <CheckCircle2 className="h-4 w-4" />
-              ) : (
-                <AlertTriangle className="h-4 w-4" />
-              )}
-              {record.is_healthy ? t("healthyPlant") : t("infectedPlant")}
-            </span>
+            {confAssessment.isLowConfidence ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-harvest-400 bg-harvest-100 px-3 py-1 text-xs font-extrabold text-forest-950">
+                <AlertTriangle className="h-4 w-4 text-harvest-600" />
+                {t("unconfirmedCandidate")}
+              </span>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                  record.is_healthy ? "bg-forest-100 text-forest-800" : "bg-red-100 text-red-800"
+                }`}
+              >
+                {record.is_healthy ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4" />
+                )}
+                {record.is_healthy ? t("healthyPlant") : t("infectedPlant")}
+              </span>
+            )}
             <span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${severityBadgeColor}`}>
-              {t("severityLabel")}: {localizedSeverity} ({record.severity_score.toFixed(1)}%)
+              {t("severityLabel")}: {localizedSeverity} ({formatPercent(record.severity_score, 1)})
             </span>
           </div>
 
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-forest-700">
               {record.predicted_crop}
+              {confAssessment.isLowConfidence ? ` • ${t("lowConfidenceTag")}` : ""}
             </p>
             <h1 className="text-2xl font-extrabold text-forest-950 sm:text-3xl">
               {record.predicted_disease}
             </h1>
-            <p className="mt-1 text-sm font-semibold text-slate-600">
-              {t("confidenceLabel")}: <span className="text-forest-800">{record.confidence.toFixed(2)}%</span>
-            </p>
+          </div>
+
+          {/* Distinct Confidence vs Severity Comparison */}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div
+              className={`rounded-xl border p-3.5 ${
+                confAssessment.isLowConfidence
+                  ? "border-harvest-400 bg-harvest-100/60"
+                  : "border-forest-200 bg-forest-50/70"
+              }`}
+            >
+              <p className="text-[11px] font-bold uppercase tracking-wider text-forest-800">
+                {t("aiModelConfidence")}
+              </p>
+              <p className="mt-1 text-xl font-extrabold text-forest-950">
+                {formatPercent(record.confidence)}
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                {t("aiConfidenceHint")}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-forest-100 bg-cream-100 p-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                {t("visualLeafSeverity")}
+              </p>
+              <p className="mt-1 text-xl font-extrabold text-forest-950">
+                {localizedSeverity} ({formatPercent(record.severity_score, 1)})
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-slate-600">
+                {t("visualSeverityHint")}
+              </p>
+            </div>
           </div>
 
           <div>
@@ -206,22 +291,27 @@ export default function ResultPage() {
               {t("topPredictions")}
             </h3>
             <div className="mt-2 space-y-2">
-              {record.top_predictions?.map((p, idx) => (
-                <div key={p.plantvillage_label + idx} className="space-y-1">
-                  <div className="flex justify-between text-xs font-semibold">
-                    <span>
-                      {idx + 1}. {p.crop_name} — {p.disease_name}
-                    </span>
-                    <span className="text-forest-800">{p.confidence.toFixed(2)}%</span>
+              {record.top_predictions?.map((p, idx) => {
+                const pConf = parseSafePercentage(p.confidence);
+                return (
+                  <div key={p.plantvillage_label + idx} className="space-y-1">
+                    <div className="flex justify-between text-xs font-semibold">
+                      <span>
+                        {idx + 1}. {p.crop_name} — {p.disease_name}
+                      </span>
+                      <span className="text-forest-800">{formatPercent(p.confidence)}</span>
+                    </div>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-forest-100">
+                      <div
+                        className={`h-full rounded-full ${
+                          confAssessment.isLowConfidence && idx === 0 ? "bg-harvest-500" : "bg-forest-700"
+                        }`}
+                        style={{ width: `${pConf !== null ? Math.min(100, pConf) : 0}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-forest-100">
-                    <div
-                      className="h-full rounded-full bg-forest-700"
-                      style={{ width: `${Math.min(100, p.confidence)}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

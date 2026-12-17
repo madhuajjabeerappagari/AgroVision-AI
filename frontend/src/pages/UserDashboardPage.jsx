@@ -25,6 +25,7 @@ import {
 } from "recharts";
 import { useLanguage } from "../context/LanguageContext";
 import { api, apiUrl } from "../services/api";
+import { assessPredictionConfidence, formatPercent } from "../utils/confidence";
 
 export default function UserDashboardPage() {
   const { t } = useLanguage();
@@ -195,7 +196,9 @@ export default function UserDashboardPage() {
                   </td>
                 </tr>
               ) : (
-                history.map((item) => (
+                history.map((item) => {
+                  const confidenceCheck = assessPredictionConfidence(item.confidence, item.confidence_threshold);
+                  return (
                   <tr key={item.id} className="hover:bg-cream-50">
                     <td className="px-4 py-3 text-slate-600">
                       {new Date(item.created_at).toLocaleString()}
@@ -204,15 +207,24 @@ export default function UserDashboardPage() {
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-bold ${
-                          item.is_healthy
-                            ? "bg-forest-100 text-forest-800"
-                            : "bg-red-100 text-red-700"
+                          confidenceCheck.isLowConfidence
+                            ? "bg-amber-100 text-amber-800"
+                            : item.is_healthy
+                              ? "bg-forest-100 text-forest-800"
+                              : "bg-red-100 text-red-700"
                         }`}
                       >
                         {item.predicted_disease}
                       </span>
+                      {confidenceCheck.isLowConfidence && (
+                        <span className="ml-1.5 inline-flex items-center rounded-full bg-amber-50 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                          {t("lowConfidenceTag")}
+                        </span>
+                      )}
                     </td>
-                    <td className="px-4 py-3 font-semibold">{item.confidence.toFixed(1)}%</td>
+                    <td className="px-4 py-3 font-semibold">
+                      {formatPercent(item.confidence, 1)}
+                    </td>
                     <td className="px-4 py-3">{item.severity_level}</td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
@@ -241,7 +253,8 @@ export default function UserDashboardPage() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>

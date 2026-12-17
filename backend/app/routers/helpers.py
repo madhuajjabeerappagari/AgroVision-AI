@@ -7,6 +7,7 @@ from typing import Any, Dict, List
 
 from backend.app.config import settings
 from backend.app.models import DetectionRecord, Disease
+from backend.app.services.confidence import assess_prediction_confidence
 
 
 def serialize_disease(disease: Disease) -> Dict[str, Any]:
@@ -51,6 +52,7 @@ def serialize_detection(record: DetectionRecord) -> Dict[str, Any]:
 
     mask_filename = f"mask_{record.image_filename}"
     has_mask = (settings.gradcam_dir_resolved / mask_filename).exists()
+    conf_info = assess_prediction_confidence(record.confidence)
 
     return {
         "id": record.id,
@@ -61,6 +63,11 @@ def serialize_detection(record: DetectionRecord) -> Dict[str, Any]:
         "plantvillage_label": record.plantvillage_label,
         "is_healthy": record.is_healthy,
         "confidence": record.confidence,
+        "confidence_threshold": conf_info["confidence_threshold"],
+        "is_low_confidence": conf_info["is_low_confidence"],
+        "confidence_status": conf_info["confidence_status"],
+        "diagnosis_status": conf_info["diagnosis_status"],
+        "confidence_notice": conf_info["confidence_notice"],
         "top_predictions": top_preds,
         "severity_level": record.severity_level,
         "severity_score": record.severity_score,

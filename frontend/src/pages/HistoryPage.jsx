@@ -13,6 +13,7 @@ import {
 import VoiceReader from "../components/VoiceReader";
 import { useLanguage } from "../context/LanguageContext";
 import { api, apiUrl } from "../services/api";
+import { assessPredictionConfidence, formatPercent } from "../utils/confidence";
 
 export default function HistoryPage() {
   const { t } = useLanguage();
@@ -150,7 +151,9 @@ export default function HistoryPage() {
         </div>
       ) : (
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {records.map((item) => (
+          {records.map((item) => {
+            const itemConf = assessPredictionConfidence(item.confidence, item.confidence_threshold);
+            return (
             <div key={item.id} className="agro-card flex flex-col justify-between overflow-hidden">
               <div className="grid grid-cols-2 gap-1 bg-cream-100 p-2">
                 <img
@@ -187,14 +190,21 @@ export default function HistoryPage() {
                       item.severity_level
                     )}`}
                   >
-                    {t("severityLabel")}: {item.severity_level} ({item.severity_score.toFixed(1)}%)
+                    {t("severityLabel")}: {item.severity_level} ({formatPercent(item.severity_score, 1)})
                   </span>
                 </div>
 
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-forest-700">
-                    {item.predicted_crop} • {item.confidence.toFixed(1)}%
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-forest-700">
+                      {item.predicted_crop} • {formatPercent(item.confidence, 1)}
+                    </p>
+                    {itemConf.isLowConfidence && (
+                      <span className="rounded-full border border-harvest-400 bg-harvest-100 px-2 py-0.5 text-[10px] font-bold text-forest-950">
+                        {t("lowConfidenceTag")}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-base font-extrabold text-forest-950">
                     {item.predicted_disease}
                   </h3>
@@ -231,11 +241,12 @@ export default function HistoryPage() {
 
                 <VoiceReader
                   className="w-full justify-center"
-                  text={`${item.predicted_crop}. ${item.predicted_disease}. Confidence ${item.confidence.toFixed(1)} percent. Severity ${item.severity_level}.`}
+                  text={`${item.predicted_crop}. ${item.predicted_disease}. Confidence ${formatPercent(item.confidence, 1)}. Severity ${item.severity_level}.`}
                 />
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
