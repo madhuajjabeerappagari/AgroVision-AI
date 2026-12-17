@@ -152,6 +152,7 @@ flowchart TD
     I --> J
     J --> B
     B --> K["Dashboard and History"]
+
 ## 📚 Project Documentation
 
 - [Project Overview](docs/PROJECT_OVERVIEW.md)
