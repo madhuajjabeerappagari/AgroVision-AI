@@ -1,84 +1,125 @@
-# AgroVision AI — Smart Plant Disease Detection and Agricultural Advisory System
+# 🌱 AgroVision AI
+### Smart Plant Disease Detection and Agricultural Advisory System
 
-AgroVision AI is a full-stack, responsive, AI-powered agricultural technology platform built with **React.js + Tailwind CSS**, **FastAPI**, **TensorFlow / Keras (MobileNetV2)**, **OpenCV**, **Grad-CAM**, and **SQLite / MySQL**.
+[![Live Website](https://img.shields.io/badge/Live-Website-brightgreen)](https://agrovision-ai-y7rg.onrender.com)
+[![Model](https://img.shields.io/badge/Model-MobileNetV2-blue)]()
+[![Accuracy](https://img.shields.io/badge/Test%20Accuracy-89.69%25-success)]()
 
-## Key Features
-- **Deep Learning Leaf Disease Classification**: Transfer learning with **MobileNetV2** (`224×224` input, normalization, data augmentation, train/val/test evaluation).
-- **Explainable AI (Grad-CAM)**: Highlights symptomatic leaf regions using TensorFlow `GradientTape` + OpenCV heatmaps.
-- **Top-3 Predictions & Visual Severity**: Shows top 3 candidate diagnoses and estimates Low / Medium / High visual severity with transparent limitations.
-- **Verified Treatment & Label Safety**: Prioritizes non-chemical, organic, and biological practices; clearly marks unverified commercial product names, dosages, PHI, and REI as unavailable rather than fabricating data.
-- **Disease Encyclopedia**: Searchable library covering pathogen taxonomy, early/advanced symptoms, transmission, conditions, and management.
-- **Smart Advisory Suite**: Grounded AI Agricultural Assistant, Weather-Based Disease Alerts, and Environmental Crop Recommendation.
-- **Multilingual & Accessibility**: English, Telugu (`తెలుగు`), and Hindi (`हिन्दी`) UI + Web Speech API Read Aloud.
-- **Offline-Friendly & PDF Reports**: Service worker caching + downloadable ReportLab diagnostic PDF reports.
-- **User & Admin Dashboards**: Crop-wise Recharts analytics, scan history, model evaluation metrics, and full Admin CRUD/review console.
+## 🌐 Live Demo
 
-## Project Structure
-```
+**Website:** https://agrovision-ai-y7rg.onrender.com
+
+AgroVision AI is an AI-powered web application that detects plant leaf diseases using deep learning and provides agricultural advisory information.
+
+## ✨ Key Features
+
+- Plant disease detection using MobileNetV2.
+- Supports 38 disease classes.
+- Covers 14 crop categories.
+- Top-3 prediction results.
+- Grad-CAM visual explanation.
+- Visual leaf severity estimation.
+- Disease information and agricultural guidance.
+- Prediction history and dashboard.
+- English and Telugu language support.
+
+## 🧠 Machine Learning Model
+
+| Metric | Result |
+|---|---:|
+| Model | MobileNetV2 |
+| Test Accuracy | 89.69% |
+| Correct Predictions | 409 / 456 |
+| Disease Classes | 38 |
+| Crop Categories | 14 |
+
+*Model performance is based on the project's held-out test dataset. Predictions should be verified before making crop-treatment decisions.*
+
+## 🛠️ Technology Stack
+
+**Frontend:** React.js, Vite, Tailwind CSS
+
+**Backend:** Python, FastAPI
+
+**Machine Learning:** TensorFlow, Keras, MobileNetV2
+
+**Image Explainability:** Grad-CAM, OpenCV
+
+**Database:** SQLite / MySQL
+
+**Deployment:** Docker, Render
+
+## 🏗️ Project Structure
+
+```text
+AgroVision-AI/
 ├── backend/
-│   ├── app/
-│   │   ├── main.py              # FastAPI entrypoint
-│   │   ├── config.py            # SQLite / MySQL & ML path settings
-│   │   ├── database.py          # SQLAlchemy engine & session
-│   │   ├── models.py            # ORM models
-│   │   ├── schemas.py           # Pydantic schemas
-│   │   ├── seed_data.py         # Curated PlantVillage agronomy & safety seed data
-│   │   ├── routers/             # health, detect, diseases, treatments, dashboard, admin, advisory
-│   │   └── services/            # image validation, MobileNetV2 predictor, PDF, assistant, advisory
-│   └── models/                  # Trained .keras model & evaluation artifacts
+├── frontend/
+├── database/
+├── docs/
 ├── ml/
-│   ├── config.py                # 38 PlantVillage classes & hyperparameters
-│   ├── dataset_prep.py          # Validation & train/val/test splitter
-│   ├── train.py                 # MobileNetV2 transfer learning & fine-tuning
-│   ├── evaluate.py              # Accuracy, Precision, Recall, F1, Confusion Matrix
-│   └── gradcam.py               # Grad-CAM & OpenCV visual severity
-├── frontend/                    # React + Vite + Tailwind CSS SPA + PWA Service Worker
-├── database/schema.sql          # Portable SQLite / MySQL schema
-├── docs/                        # Architecture, API, Dataset Prep, Test Cases
-├── tests/                       # Pytest backend & ML pipeline suites
-└── requirements.txt
+├── tests/
+├── Dockerfile
+├── docker-compose.yml
+├── render.yaml
+├── requirements.txt
+└── README.md
 ```
 
-## Installation & Setup
+## 🚀 Run Locally
 
-### 1. Python Backend & ML Environment
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/madhuajjabeerappagari/AgroVision-AI.git
+cd AgroVision-AI
 ```
-Copy `.env.example` to `.env` if you want to customize settings or switch from SQLite to MySQL (`DATABASE_URL=mysql+pymysql://user:pass@localhost:3306/agrovision_db`).
 
-### 2. Frontend Setup
-```powershell
+### 2. Install backend dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. Install frontend dependencies
+
+```bash
 cd frontend
-npm.cmd install
+npm install
 ```
 
-### 3. Prepare Dataset & Train MobileNetV2 Model
-Follow [docs/DATASET_PREPARATION.md](docs/DATASET_PREPARATION.md) to place PlantVillage images in `data/raw/PlantVillage`, then run:
-```powershell
-.\.venv\Scripts\python.exe -m ml.dataset_prep --clean
-.\.venv\Scripts\python.exe -m ml.train --epochs-head 10 --epochs-finetune 10
-```
-> **Note**: If the model has not been trained yet, AgroVision AI does **not** fake predictions—the `/api/predict` endpoint and UI clearly display model setup instructions.
+### 4. Start the application
 
-## Running the Application
+Follow the project's backend and frontend startup instructions.
 
-Start the FastAPI backend:
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+## 🧪 Testing
+
+Run the test suite:
+
+```bash
+pytest -v
 ```
 
-In a second terminal, start the React frontend:
-```powershell
-cd frontend
-npm.cmd run dev
-```
-Open `http://localhost:5173` in your browser (API docs at `http://127.0.0.1:8000/docs`).
+## 🌍 Deployment
 
-## Running Tests
-```powershell
-.\.venv\Scripts\python.exe -m pytest -v tests/
-cd frontend
-npm.cmd run build
-```
+The application is deployed on Render.
+
+**Live URL:** https://agrovision-ai-y7rg.onrender.com
+
+## 🔮 Future Enhancements
+
+- Improve prediction accuracy with additional datasets.
+- Add more crop and disease categories.
+- Enhance multilingual agricultural support.
+- Add more detailed disease prevention guidance.
+- Improve mobile responsiveness.
+
+## 👨‍💻 Author
+
+**AgroVision AI Project**
+
+GitHub: https://github.com/madhuajjabeerappagari/AgroVision-AI
+
+---
+
+⭐ If you find this project useful, consider giving the repository a star.
