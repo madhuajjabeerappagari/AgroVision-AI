@@ -121,5 +121,17 @@ The application is deployed on Render.
 GitHub: https://github.com/madhuajjabeerappagari/AgroVision-AI
 
 ---
+## 📸 Project Screenshots
 
+### Home Page
+![Home Page](docs/screenshots/home.png)
+
+### Disease Detection
+![Disease Detection](docs/screenshots/detection.png)
+
+### Prediction Result
+![Prediction Result](docs/screenshots/prediction-result.png)
+
+### Dashboard
+![Dashboard](docs/screenshots/dashboard.png)
 ⭐ If you find this project useful, consider giving the repository a star.
