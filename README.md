@@ -154,3 +154,13 @@ flowchart TD
     I --> J
     J --> B
     B --> K[Dashboard and History]
+## 📚 Project Documentation
+
+- [Project Overview](docs/PROJECT_OVERVIEW.md)
+- [System Requirements](docs/SYSTEM_REQUIREMENTS.md)
+- [Testing Report](docs/TESTING_REPORT.md)
+- [Model Performance](docs/MODEL_PERFORMANCE.md)
+
+## 🌐 Live Demo
+
+[Visit AgroVision AI](https://agrovision-ai-y7rg.onrender.com)
