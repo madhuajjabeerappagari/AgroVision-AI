@@ -137,23 +137,21 @@ GitHub: https://github.com/madhuajjabeerappagari/AgroVision-AI
 ⭐ If you find this project useful, consider giving the repository a star.
 ## 🏗️ System Architecture
 
-The following diagram illustrates the AgroVision AI workflow.
-
 ```mermaid
 flowchart TD
-    A[User] --> B[React + Vite Frontend]
-    B --> C[FastAPI Backend]
-    C --> D[Image Preprocessing]
-    D --> E[MobileNetV2 Model]
-    E --> F[Disease Prediction]
-    E --> G[Grad-CAM Explainability]
-    F --> H[Severity Analysis]
-    F --> I[Database]
-    G --> J[Prediction Result]
+    A["User"] --> B["React + Vite Frontend"]
+    B --> C["FastAPI Backend"]
+    C --> D["Image Preprocessing"]
+    D --> E["MobileNetV2 Model"]
+    E --> F["Disease Prediction"]
+    E --> G["Grad-CAM Explainability"]
+    F --> H["Severity Analysis"]
+    F --> I["Database"]
+    G --> J["Prediction Result"]
     H --> J
     I --> J
     J --> B
-    B --> K[Dashboard and History]
+    B --> K["Dashboard and History"]
 ## 📚 Project Documentation
 
 - [Project Overview](docs/PROJECT_OVERVIEW.md)
