@@ -27,15 +27,20 @@ def health_check(db: Session = Depends(get_db)):
         db_ok = False
 
     model_status = model_service.get_status()
+    counts = (
+        {
+            "crops": db.query(Crop).count(),
+            "diseases": db.query(Disease).count(),
+            "detections": db.query(DetectionRecord).count(),
+        }
+        if db_ok
+        else {"crops": 0, "diseases": 0, "detections": 0}
+    )
     return {
         "status": "ok" if db_ok else "degraded",
         "database_connected": db_ok,
         "model_available": model_status["available"],
-        "counts": {
-            "crops": db.query(Crop).count(),
-            "diseases": db.query(Disease).count(),
-            "detections": db.query(DetectionRecord).count(),
-        },
+        "counts": counts,
     }
 
 

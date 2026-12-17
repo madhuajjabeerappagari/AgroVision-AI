@@ -135,7 +135,7 @@ class DetectionRecord(Base):
     severity_explanation: Mapped[str] = mapped_column(Text, nullable=False)
     image_filename: Mapped[str] = mapped_column(String(255), nullable=False)
     gradcam_filename: Mapped[str] = mapped_column(String(255), default="", nullable=False)
-    model_version: Mapped[str] = mapped_column(String(80), nullable=False)
+    model_version: Mapped[str] = mapped_column(String(120), nullable=False)
     notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
     review_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)

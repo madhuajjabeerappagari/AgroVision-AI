@@ -21,6 +21,9 @@ backend/gradcam_outputs/*
 backend/models/*.keras
 backend/models/*.h5
 backend/models/baseline/
+!backend/models/experiments/
+!backend/models/experiments/phase2_mobilenetv2/
+!backend/models/experiments/phase2_mobilenetv2/*.keras
 
 # Datasets (PlantVillage raw & processed images should not be committed)
 data/raw/
