@@ -139,12 +139,12 @@ GitHub: https://github.com/madhuajjabeerappagari/AgroVision-AI
 
 ```mermaid
 flowchart TD
-    A["User"] --> B["React + Vite Frontend"]
+    A["User"] --> B["React Frontend"]
     B --> C["FastAPI Backend"]
     C --> D["Image Preprocessing"]
     D --> E["MobileNetV2 Model"]
     E --> F["Disease Prediction"]
-    E --> G["Grad-CAM Explainability"]
+    E --> G["Grad-CAM"]
     F --> H["Severity Analysis"]
     F --> I["Database"]
     G --> J["Prediction Result"]
@@ -152,6 +152,11 @@ flowchart TD
     I --> J
     J --> B
     B --> K["Dashboard and History"]
+```
+
+
+
+
 
 ## 📚 Project Documentation
 
